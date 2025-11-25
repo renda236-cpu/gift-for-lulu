@@ -70,10 +70,13 @@ const App: React.FC = () => {
   const handleStart = () => {
     setStarted(true);
     
-    // Start audio from 10 seconds
+    // Play audio from the beginning
     if (audioRef.current) {
-      audioRef.current.currentTime = 10;
-      audioRef.current.play().catch(e => console.error("Audio play failed:", e));
+      // Reset to start (just in case)
+      audioRef.current.currentTime = 0;
+      audioRef.current.play().catch(e => {
+        console.warn("Autoplay prevented or failed:", e);
+      });
     }
   };
 
@@ -120,14 +123,23 @@ const App: React.FC = () => {
         started ? 'bg-blue-50' : 'bg-gray-100'
       }`}
     >
-      {/* Audio Element */}
+      {/* 
+         Audio Element 
+         Using multiple <source> tags is the most robust way to handle path resolution.
+         1. /Flows.mp3 : Standard for public folder in React/Vite (served at root)
+         2. Flows.mp3 : Relative path fallback
+         3. /public/Flows.mp3 : Fallback for some static servers
+      */}
       <audio 
         ref={audioRef} 
-        src="/Yiruma - River Flows in You.mp3" 
+        id="bg-music"
         loop 
-        preload="auto" 
-        className="hidden" 
-      />
+        className="hidden"
+      >
+        <source src="/Flows.mp3" type="audio/mpeg" />
+        <source src="Flows.mp3" type="audio/mpeg" />
+        <source src="/public/Flows.mp3" type="audio/mpeg" />
+      </audio>
 
       {/* Header Bar - Always visible but styled nicely */}
       <div className="fixed top-0 left-0 right-0 h-12 bg-white/80 backdrop-blur-md shadow-sm z-[9999] flex items-center justify-center border-b border-gray-200">
